@@ -312,7 +312,7 @@ export function createCartHandler<
           'Ensure your cart query fragment includes the `id` field.',
       );
     }
-    cartId =
+    createdCartId =
       result?.cart &&
       typeof result.cart === 'object' &&
       'id' in result.cart &&
@@ -344,14 +344,14 @@ export function createCartHandler<
         };
       });
 
-      return cartId || optionalParams?.cartId
+      return getCartId() || optionalParams?.cartId
         ? await cartLinesAddDefault<TCart>(mutateOptions)(lines, optionalParams)
         : await cartCreate({lines, buyerIdentity}, optionalParams);
     },
     updateLines: cartLinesUpdateDefault<TCart>(mutateOptions),
     removeLines: cartLinesRemoveDefault<TCart>(mutateOptions),
     updateDiscountCodes: async (discountCodes, optionalParams) => {
-      return cartId || optionalParams?.cartId
+      return getCartId() || optionalParams?.cartId
         ? await cartDiscountCodesUpdateDefault<TCart>(mutateOptions)(
             discountCodes,
             optionalParams,
@@ -359,7 +359,7 @@ export function createCartHandler<
         : await cartCreate({discountCodes}, optionalParams);
     },
     updateGiftCardCodes: async (giftCardCodes, optionalParams) => {
-      return cartId || optionalParams?.cartId
+      return getCartId() || optionalParams?.cartId
         ? await cartGiftCardCodesUpdateDefault<TCart>(mutateOptions)(
             giftCardCodes,
             optionalParams,
@@ -369,7 +369,7 @@ export function createCartHandler<
     addGiftCardCodes: cartGiftCardCodesAddDefault<TCart>(mutateOptions),
     removeGiftCardCodes: cartGiftCardCodesRemoveDefault<TCart>(mutateOptions),
     updateBuyerIdentity: async (buyerIdentity, optionalParams) => {
-      return cartId || optionalParams?.cartId
+      return getCartId() || optionalParams?.cartId
         ? await cartBuyerIdentityUpdateDefault<TCart>(mutateOptions)(
             buyerIdentity,
             optionalParams,
@@ -377,7 +377,7 @@ export function createCartHandler<
         : await cartCreate({buyerIdentity}, optionalParams);
     },
     updateNote: async (note, optionalParams) => {
-      return cartId || optionalParams?.cartId
+      return getCartId() || optionalParams?.cartId
         ? await cartNoteUpdateDefault<TCart>(mutateOptions)(
             note,
             optionalParams,
@@ -387,7 +387,7 @@ export function createCartHandler<
     updateSelectedDeliveryOption:
       cartSelectedDeliveryOptionsUpdateDefault<TCart>(mutateOptions),
     updateAttributes: async (attributes, optionalParams) => {
-      return cartId || optionalParams?.cartId
+      return getCartId() || optionalParams?.cartId
         ? await cartAttributesUpdateDefault<TCart>(mutateOptions)(
             attributes,
             optionalParams,
@@ -395,7 +395,7 @@ export function createCartHandler<
         : await cartCreate({attributes}, optionalParams);
     },
     setMetafields: async (metafields, optionalParams) => {
-      return cartId || optionalParams?.cartId
+      return getCartId() || optionalParams?.cartId
         ? await cartMetafieldsSetDefault(mutateOptions)(
             metafields,
             optionalParams,
