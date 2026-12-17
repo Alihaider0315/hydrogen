@@ -274,9 +274,13 @@ export function createCartHandler<
     buyerIdentity,
   } = options;
 
-  let cartId = _getCartId();
+  // Only remember a cart created during this request. Otherwise re-read
+  // the cart ID from the session on every call, so a cart ID that changes
+  // mid-request (e.g. a session switch) is picked up instead of the first
+  // value being cached for the whole request.
+  let createdCartId: string | undefined;
 
-  const getCartId = () => cartId || _getCartId();
+  const getCartId = () => createdCartId ?? _getCartId();
 
   const mutateOptions = {
     storefront,
