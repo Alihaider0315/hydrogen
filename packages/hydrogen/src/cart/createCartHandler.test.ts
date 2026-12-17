@@ -260,6 +260,64 @@ describe('createCartHandler', () => {
     expect(result.cart).toHaveProperty('id', 'c1-new-cart-id');
   });
 
+  it('re-reads the cart ID from the session on every call', async () => {
+    let sessionCartId: string | undefined = 'c1-123';
+
+    const cart = createCartHandler({
+      storefront: mockCreateStorefrontClient(),
+      customerAccount: mockCreateCustomerAccountClient(),
+      getCartId: () =>
+        sessionCartId ? `gid://shopify/Cart/${sessionCartId}` : undefined,
+      setCartId: () => new Headers(),
+    });
+
+    expect(cart.getCartId()).toBe('gid://shopify/Cart/c1-123');
+    expect(await cart.get()).toHaveProperty(
+      'id',
+      'gid://shopify/Cart/c1-123',
+    );
+
+    // Simulate the session switching to a different cart mid-request.
+    sessionCartId = 'c1-456';
+
+    expect(cart.getCartId()).toBe('gid://shopify/Cart/c1-456');
+    expect(await cart.get()).toHaveProperty(
+      'id',
+      'gid://shopify/Cart/c1-456',
+    );
+
+    const result = await cart.updateLines([]);
+
+    expect(result.cart).toHaveProperty('id', 'gid://shopify/Cart/c1-456');
+  });
+
+  it('remembers a cart created during the request', async () => {
+    let sessionCartId: string | undefined;
+
+    const cart = createCartHandler({
+      storefront: mockCreateStorefrontClient(),
+      customerAccount: mockCreateCustomerAccountClient(),
+      getCartId: () => sessionCartId,
+      setCartId: () => new Headers(),
+    });
+
+    expect(cart.getCartId()).toBeUndefined();
+
+    const result = await cart.create({});
+
+    expect(result.cart).toHaveProperty('id', 'c1-new-cart-id');
+
+    // The session still has no cart ID, but the handler remembers the
+    // cart it created for the rest of the request.
+    expect(sessionCartId).toBeUndefined();
+    expect(cart.getCartId()).toBe('c1-new-cart-id');
+    expect(await cart.get()).toHaveProperty('id', 'c1-new-cart-id');
+
+    const updateResult = await cart.updateLines([]);
+
+    expect(updateResult.cart).toHaveProperty('id', 'c1-new-cart-id');
+  });
+
   it('function addLines has a working default implementation', async () => {
     const cart = getCartHandler({cartId: 'c1-123'});
 
